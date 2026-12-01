@@ -69,6 +69,10 @@ ___TEMPLATE_PARAMETERS___
         "displayValue": "Track event"
       },
       {
+        "value": "event.page",
+        "displayValue": "Track page view"
+      },
+      {
         "value": "survey.start",
         "displayValue": "Start survey"
       },
@@ -157,6 +161,21 @@ ___TEMPLATE_PARAMETERS___
       }
     ],
     "newRowButtonText": "Add config",
+    "enablingConditions": [
+      {
+        "paramName": "command",
+        "paramValue": "init",
+        "type": "EQUALS"
+      }
+    ]
+  },
+  {
+    "type": "CHECKBOX",
+    "name": "init__disable_auto_page",
+    "checkboxText": "Disable automatic page views",
+    "help": "Screeb stops sending a page view at initialization and on each URL change. Send them yourself with the \"Track page view\" action, with your own properties.",
+    "simpleValueType": true,
+    "defaultValue": false,
     "enablingConditions": [
       {
         "paramName": "command",
@@ -436,6 +455,40 @@ ___TEMPLATE_PARAMETERS___
     ]
   },
   {
+    "type": "PARAM_TABLE",
+    "name": "event_page__properties",
+    "displayName": "Page view properties",
+    "help": "The page URL and title are added automatically.",
+    "paramTableColumns": [
+      {
+        "param": {
+          "type": "TEXT",
+          "name": "key",
+          "displayName": "",
+          "simpleValueType": true
+        },
+        "isUnique": true
+      },
+      {
+        "param": {
+          "type": "TEXT",
+          "name": "value",
+          "displayName": "",
+          "simpleValueType": true
+        },
+        "isUnique": false
+      }
+    ],
+    "newRowButtonText": "Add property",
+    "enablingConditions": [
+      {
+        "paramName": "command",
+        "paramValue": "event.page",
+        "type": "EQUALS"
+      }
+    ]
+  },
+  {
     "type": "TEXT",
     "name": "survey_start__survey_id",
     "displayName": "Survey ID",
@@ -567,6 +620,9 @@ switch (data.command) {
     const initProperties = adaptPropertyFieldToKV(data.init__identity_properties);
     const initGlobalConfig = adaptGlobalConfigField(data.init__global_config);
     const initSettings = {identity:{id: initIdentity, properties: initProperties}};
+    if (data.init__disable_auto_page === true) {
+      initSettings['disable-auto-page'] = true;
+    }
 
     // Screeb reads its global configuration from the page window when booting,
     // it's not part of the init command payload.
@@ -624,6 +680,12 @@ switch (data.command) {
     const eventTrackProperties = adaptPropertyFieldToKV(data.event_track__properties);
     screeb('event.track', eventTrackName, eventTrackProperties);
     log('command:', 'event.track', eventTrackName, eventTrackProperties);
+    break;
+
+  case "event.page":
+    const eventPageProperties = adaptPropertyFieldToKV(data.event_page__properties);
+    screeb('event.page', eventPageProperties);
+    log('command:', 'event.page', eventPageProperties);
     break;
 
   case "survey.start":
