@@ -2,6 +2,8 @@ homepage: "https://screeb.app"
 documentation: "https://help.screeb.app/"
 versions:
   # latest here
+  - sha: 72e8f13b0124aa1b40b9f92cf50118d02aed1909
+    changeNotes: "Add manual page views: disable automatic page views and track page view with properties"
   - sha: d18d2fe51103ad6fbb5dacc0cd9ae6ee1476c089
     changeNotes: "Add global configuration to tag initialization"
   - sha: 464ab6983beea82c16130d3f0a839ba20ee263c1
